@@ -6,6 +6,19 @@ workspace shares one version line.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-23
+
+### Upgrading
+
+- **If you pass `renderToolbarItem`** (or `EditorToolbar`'s `renderItem`), it
+  now gets `(item, info)` instead of `(item, tb, run)`. `tb` and `run` are on
+  `info`. Spread `info.attrs` onto your `<button>`; the arrow keys find the
+  toolbar's items by it.
+- **Pressing H1–H3 or Mod-Alt-1…6 on a heading of that depth** now makes it a
+  paragraph again. `setHeadingN` still only sets.
+- **If you build an `EditorState` object yourself**, it needs `storedMarks`
+  (`null` for none). `makeState` and `createState` fill it in.
+
 ### Added
 
 - **`@sigx/richtext-zero`** (#82), a new package: the editor drawn with
@@ -23,7 +36,8 @@ workspace shares one version line.
   - The renderers work on a plain `RichTextEditor` too. The package also has
     a local icon set keyed by `ToolbarItem.icon` and a layout stylesheet at
     `@sigx/richtext-zero/css`.
-  - The playground's "Zero editor" pane switches between the basic and
+  - It peers on `@sigx/zero` `^0.18.0`.
+  - The new `examples/editor` app shows it and switches between the basic and
     daisyUI skins at runtime.
 - `verify:pack` imports entries whose package needs peers beyond the core
   runtime (`@sigx/richtext-zero`) in a second pass, after installing those

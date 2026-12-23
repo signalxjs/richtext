@@ -15,6 +15,15 @@ updates:
       - dependency-name: "@sigx/server-renderer"
       - dependency-name: "@sigx/vite"
       - dependency-name: "sigx"
+      # Every other @sigx/* package moves with the release rollout too.
+      - dependency-name: "@sigx/*"
+      # Replaced by TypeScript 7's own `tsc`.
+      - dependency-name: "@typescript/native-preview"
+      # vitest majors move across all SignalX repos together.
+      - dependency-name: "vitest"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@vitest/*"
+        update-types: ["version-update:semver-major"]
     groups:
       dev-dependencies:
         dependency-type: development
@@ -32,3 +41,6 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns: ["*"]

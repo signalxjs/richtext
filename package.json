@@ -17,7 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsgo --noEmit && pnpm --filter playground-example typecheck && pnpm --filter editor-example typecheck",
+    "typecheck": "tsc --noEmit && pnpm --filter playground-example typecheck && pnpm --filter editor-example typecheck",
     "lint": "oxlint packages/*/src packages/*/__tests__ examples/playground/src examples/editor/src",
     "lint:fix": "oxlint --fix packages/*/src packages/*/__tests__ examples/playground/src examples/editor/src",
     "clean": "rm -rf packages/*/dist packages/*/node_modules examples/*/dist examples/*/node_modules node_modules",
@@ -32,18 +32,17 @@
     "size": "size-limit"
   },
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.1",
     "@size-limit/preset-small-lib": "^11",
     "@types/mdast": "^4.0.4",
-    "@types/node": "^26.6.2",
-    "@typescript/native-preview": "7.0.0-dev.20260707.2",
-    "@vitest/coverage-v8": "^4.1.5",
-    "happy-dom": "^20.9.0",
-    "oxlint": "^1.85.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^4.1.12",
+    "happy-dom": "^20.14.6",
+    "oxlint": "^1.99.0",
     "size-limit": "^11",
-    "typescript": "^7.0.2",
-    "vite": "^8.0.3",
-    "vitest": "^4.1.5"
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^4.1.12"
   },
   "keywords": [
     "SignalX",

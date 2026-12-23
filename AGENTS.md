@@ -187,7 +187,7 @@ pnpm test -t "name of test"        # single test by name (vitest -t)
                                    # args natively; the `--` is npm-only.
 pnpm test:watch
 pnpm test:coverage
-pnpm typecheck   # tsgo (a fast TS compiler) over the packages and tests, config: tsconfig.json
+pnpm typecheck   # tsc (TypeScript 7) over the packages and tests, config: tsconfig.json
 pnpm lint        # oxlint over every package's src and tests
 pnpm lint:fix
 pnpm size        # size-limit bundle-size check (.size-limit.json)

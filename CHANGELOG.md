@@ -6,6 +6,8 @@ workspace shares one version line.
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-24
+
 ### Fixed
 
 - **`onChange` was not called when a composition was committed as it was shown**

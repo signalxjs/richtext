@@ -1,6 +1,6 @@
 {
     "name": "@sigx/richtext-zero",
-    "version": "0.6.1",
+    "version": "0.6.2",
     "description": "A finished rich text editor for @sigx/richtext, drawn with @sigx/zero components — toolbar with icons, floating toolbar, slash menu, link popover, rich / split / source views — styled by whichever @sigx/zero-* design system the app loads",
     "type": "module",
     "main": "./dist/index.js",

@@ -291,6 +291,17 @@ test('blocks move by dragging their handle; a block selection moves as one', asy
     await expect(serialized(page)).toHaveText('one\n\nfour\n\ntwo\n\nthree');
 });
 
+test('a mark turned on in an empty block applies from the first character', async ({ page }) => {
+    const bold = page.locator('#editor > [data-scope="richtext-toolbar"] [data-item="bold"]');
+    await block(page, 'b-0').click();
+    await page.keyboard.press(LINE_END);
+    await page.keyboard.press('Enter');
+    await bold.click();
+    await page.keyboard.type('big');
+    await expect(serialized(page)).toHaveText('hello **big**');
+    await expect(bold).toHaveAttribute('data-state', 'on');
+});
+
 test('marks toggle at a caret for the text typed next; H1 toggles back to a paragraph', async ({ page }) => {
     const p = block(page, 'b-0');
     const bar = (id: string) => page.locator(`#editor > [data-scope="richtext-toolbar"] [data-item="${id}"]`);

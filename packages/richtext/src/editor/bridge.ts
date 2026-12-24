@@ -100,8 +100,9 @@ export function createInlineBridge(key: string, host: BridgeHost): InlineBridge 
                 if (e.selection) host.setSelection(selection);
                 return;
             }
-            // A whole-content replacement (mark toggles, IME commits) is a setInline; a local edit stays a replaceInline so history can group it.
-            steps = d.from === 0 && d.to === prev.text.length && d.insert.text === e.flat.text ? [{ type: 'setInline', key, flat: e.flat }] : [{ type: 'replaceInline', key, from: d.from, to: d.to, slice: d.insert }];
+            // A whole-content replacement (mark toggles, IME commits) is a setInline; a local edit stays a replaceInline
+            // so history can group it and stored marks apply. So does the first text of an empty block.
+            steps = prev.text && d.from === 0 && d.to === prev.text.length && d.insert.text === e.flat.text ? [{ type: 'setInline', key, flat: e.flat }] : [{ type: 'replaceInline', key, from: d.from, to: d.to, slice: d.insert }];
         }
         // Stored marks (a mark toggled at the caret) decide the marks of typed text: the surface
         // rendered it with the marks around it, so the result is pushed back to it (origin command).

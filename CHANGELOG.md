@@ -6,6 +6,11 @@ workspace shares one version line.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A mark turned on in an empty block was lost with the first character**
+  (#104). Bold in a new paragraph gave plain text, and the button went off.
+
 ## [0.6.1] - 2026-12-24
 
 ### Security

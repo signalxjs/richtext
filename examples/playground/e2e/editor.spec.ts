@@ -34,6 +34,24 @@ test.beforeEach(async ({ page }) => {
     await openEditor(page, 'hello');
 });
 
+test('a composition writes back when it is committed as shown, and not when it is cancelled', async ({ page }) => {
+    const p = block(page, 'b-0');
+    await p.click();
+    await page.keyboard.press(LINE_END);
+    const ime = await page.context().newCDPSession(page);
+    const show = (text: string) => ime.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length });
+    for (const text of ['w', 'wo', 'wow']) await show(text);
+    await expect(p).toHaveText('hellowow');
+    await expect(serialized(page)).toHaveText('hello');
+    await ime.send('Input.insertText', { text: 'wow' });
+    await expect(serialized(page)).toHaveText('hellowow');
+    await show('no');
+    await show('');
+    await expect(p).toHaveText('hellowow');
+    await page.keyboard.type('!');
+    await expect(serialized(page)).toHaveText('hellowow!');
+});
+
 test('typing in a paragraph writes back to the bound source and the view follows', async ({ page }) => {
     const p = block(page, 'b-0');
     await p.click();

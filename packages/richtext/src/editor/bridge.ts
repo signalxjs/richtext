@@ -174,12 +174,17 @@ export function createCodeBridge(key: string, host: BridgeHost): CodeBridge {
         return textSelection(key, r.start, r.end);
     };
     const lengthOf = (): number => host.valueOf(key)?.length ?? 0;
+    let composing = false;
 
     const events: CodeSurfaceEvents = {
         change: (e) => {
             const prev = host.valueOf(key);
+            const ended = composing && !e.composing;
+            composing = e.composing;
             if (prev === null || prev === e.value) {
                 if (e.selection) host.setSelection(sel(e.selection, e.value.length));
+                // Committed as it was shown: nothing to change, but the composition is over.
+                if (ended) host.dispatch({ steps: [], composing: false, meta: { origin: 'surface', sourceKey: key, addToHistory: false } });
                 return;
             }
             host.dispatch({

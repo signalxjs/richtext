@@ -8,6 +8,14 @@ workspace shares one version line.
 
 ### Fixed
 
+- **`onChange` was not called when a composition was committed as it was shown**
+  (#101). The source the app holds then missed the composed text until the next
+  edit. Most Android keyboards compose every word, so a Send button could lose
+  the last one. An IME composition now reports once, at its end, and not at all
+  when it was cancelled. The reported transaction has the steps of the whole
+  composition.
+- **A code block stayed in composition** after such a commit (#101): undo was
+  refused and an external write waited until the next key.
 - **A mark turned on in an empty block was lost with the first character**
   (#104). Bold in a new paragraph gave plain text, and the button went off.
 

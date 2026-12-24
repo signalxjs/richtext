@@ -53,10 +53,10 @@ export function createDomCodeSurface(textarea: HTMLTextAreaElement, init: CodeSu
         return { start: Math.min(start, end), end: Math.max(start, end) };
     };
 
-    function report(): void {
+    function report(compositionEnded = false): void {
         const value = textarea.value;
         autosize();
-        if (!composing && value === known) return;
+        if (!composing && !compositionEnded && value === known) return;
         known = value;
         events.change({ value, selection: range(), composing });
     }
@@ -140,7 +140,7 @@ export function createDomCodeSurface(textarea: HTMLTextAreaElement, init: CodeSu
 
     const onCompositionEnd = (): void => {
         composing = false;
-        report();
+        report(true);
     };
 
     const onSelect = (): void => {

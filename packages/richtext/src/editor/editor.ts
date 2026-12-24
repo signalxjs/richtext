@@ -18,8 +18,8 @@
  * format's editor preset, `markdownPreset`).
  *
  * Model write-back (`onChange`) is suppressed while an IME composition is open
- * and flushed on its end; external document writes arriving mid-composition
- * wait in `pendingExternal`.
+ * and flushed once on its end, unless the composition was cancelled; external
+ * document writes arriving mid-composition wait in `pendingExternal`.
  */
 
 import { signal, type PrimitiveSignal } from '@sigx/reactivity';
@@ -59,7 +59,11 @@ export interface EditorOptions {
     history?: HistoryOptions;
     platform?: Partial<PlatformInfo>;
     readOnly?: boolean;
-    /** Called after every committed transaction (never mid-composition). */
+    /**
+     * Called after every committed transaction that changes the document. An
+     * IME composition reports once, at its end, with the steps of all of it;
+     * one that leaves the document as it was does not report.
+     */
     onChange?: (e: { state: EditorState; transaction: Transaction }) => void;
     onSelectionChange?: (selection: EditorSelection) => void;
 }
@@ -118,6 +122,20 @@ export interface Editor {
     destroy(): void;
 }
 
+/**
+ * Two trees hold the same content (whatever `position` the parser left on
+ * them). Untouched blocks are shared between states, so only changed ones are
+ * walked.
+ */
+function sameTree(a: unknown, b: unknown): boolean {
+    if (a === b) return true;
+    if (typeof a !== 'object' || typeof b !== 'object' || !a || !b || Array.isArray(a) !== Array.isArray(b)) return false;
+    const x = a as Record<string, unknown>;
+    const y = b as Record<string, unknown>;
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) if (k !== 'position' && !sameTree(x[k], y[k])) return false;
+    return true;
+}
+
 export function createEditor(options: EditorOptions = {}): Editor {
     const plugins = options.plugins ?? [];
     const slices = plugins.map((p) => ({ name: p.name, slice: editorSlice(p) }));
@@ -165,6 +183,8 @@ export function createEditor(options: EditorOptions = {}): Editor {
     const selRev = signal(0);
     const listeners = new Set<EditorListener>();
     let pendingExternal: Transaction | null = null;
+    /** What an open composition changed so far: the document before it, and its steps. */
+    let composed: { doc: Root; steps: Transaction['steps'] } | null = null;
     let focusedKey: string | null = null;
     let readOnly = options.readOnly ?? false;
 
@@ -179,7 +199,14 @@ export function createEditor(options: EditorOptions = {}): Editor {
         if (docChanged || !selectionEquals(prev.selection, next.selection) || prev.composing !== next.composing || prev.storedMarks !== next.storedMarks) selRev.value++;
         for (const l of listeners) l(tr, next, prev);
         if (!selectionEquals(prev.selection, next.selection)) options.onSelectionChange?.(next.selection);
-        if (docChanged && !next.composing) options.onChange?.({ state: next, transaction: tr });
+        if (next.composing) {
+            if (docChanged) composed = { doc: composed?.doc ?? prev.doc, steps: [...(composed?.steps ?? []), ...tr.steps] };
+            return;
+        }
+        const ended = composed;
+        composed = null;
+        if (ended ? sameTree(ended.doc, next.doc) : !docChanged) return;
+        options.onChange?.({ state: next, transaction: ended ? { ...tr, steps: [...ended.steps, ...tr.steps] } : tr });
     };
 
     const dispatch: Dispatch = (input) => {

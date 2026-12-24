@@ -68,6 +68,34 @@ describe('RichTextEditor', () => {
         expect(m.controller.getSource()).toBe('# Title\n\nSome **bold** text.\n\n- one\n- [ ] two\n\n```ts\nlet x\n```\n\n---\n\n> quote\n');
     });
 
+    it('a composition committed as it was shown reaches the models, in text and in code (#101)', async () => {
+        const state = signal({ md: 'a\n\n```\nb\n```' });
+        const onChange = vi.fn();
+        const m = await mount({ 'model:source': [state, 'md'], onChange });
+        const host = m.host('b-0');
+        host.focus();
+        host.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        host.textContent = 'ahey';
+        host.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+        await tick();
+        expect(onChange).not.toHaveBeenCalled();
+        host.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+        await tick();
+        expect(onChange).toHaveBeenCalledTimes(1);
+        expect(state.md).toBe('ahey\n\n```\nb\n```\n');
+
+        const code = m.root.querySelector('textarea') as HTMLTextAreaElement;
+        code.focus();
+        code.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+        code.value = 'bye';
+        code.dispatchEvent(new InputEvent('input', { bubbles: true, isComposing: true }));
+        code.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+        await tick();
+        expect(onChange).toHaveBeenCalledTimes(2);
+        expect(state.md).toBe('ahey\n\n```\nbye\n```\n');
+        expect(m.controller.editor.state.composing).toBe(false);
+    });
+
     it('typing updates the models and onChange without re-rendering the host', async () => {
         const state = signal({ md: 'hello' });
         const onChange = vi.fn();

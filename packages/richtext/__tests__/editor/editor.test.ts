@@ -156,6 +156,79 @@ describe('createEditor', () => {
         expect(e2.undo()).toBe(false); // history cleared by setDocument
     });
 
+    describe('onChange and compositions (#101)', () => {
+        const compose = (value: string, updates: string[], committed: string) => {
+            const onChange = vi.fn();
+            const e = make(value, { onChange });
+            const s = mount(e, 'b-0');
+            s.focus({ offset: value.length });
+            s.compose(updates, committed);
+            return { e, s, onChange };
+        };
+
+        it('reports once when the composition is committed as it was shown', () => {
+            const { e, onChange } = compose('a', ['h', 'he', 'hey'], 'hey');
+            expect(md(e)).toBe('ahey\n');
+            expect(onChange).toHaveBeenCalledTimes(1);
+            const { state, transaction } = onChange.mock.calls[0][0];
+            expect(state.composing).toBe(false);
+            expect(state.doc).toBe(e.state.doc);
+            // The transaction is what happened since the last report.
+            expect(transaction.steps).toHaveLength(3);
+        });
+
+        it('reports once when the committed text differs from the last one shown', () => {
+            const { e, onChange } = compose('a', ['k', 'ka'], 'か');
+            expect(md(e)).toBe('aか\n');
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onChange.mock.calls[0][0].transaction.steps).toHaveLength(3);
+        });
+
+        it('does not report a composition that was cancelled', () => {
+            const { e, s, onChange } = compose('a', ['h', 'he'], '');
+            expect(md(e)).toBe('a\n');
+            expect(onChange).not.toHaveBeenCalled();
+            // Also when the text is taken out while still composing.
+            s.compose(['h', ''], '');
+            expect(md(e)).toBe('a\n');
+            expect(onChange).not.toHaveBeenCalled();
+            // The next edit reports itself, and only itself.
+            s.type('b');
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(onChange.mock.calls[0][0].transaction.steps).toHaveLength(1);
+        });
+
+        it('does not report a composition without a change', () => {
+            const { onChange } = compose('a', [], '');
+            expect(onChange).not.toHaveBeenCalled();
+        });
+
+        it('reports the composition before an external write that waited for its end', () => {
+            const seen: string[] = [];
+            const e = make('a', { onChange: ({ state }) => void seen.push(toMarkdown(state.doc)) });
+            const s = mount(e, 'b-0');
+            s.focus({ offset: 1 });
+            s.events.compositionStart();
+            s.events.change({ flat: { text: 'ab', spans: [] }, selection: { start: 2, end: 2 }, composing: true });
+            e.setDocument(parseMarkdown('replaced'));
+            s.events.compositionEnd({ text: 'ab', spans: [] });
+            expect(seen).toEqual(['ab\n', 'replaced\n']);
+        });
+
+        it('a code block: the unchanged end ends the composition and reports', () => {
+            const onChange = vi.fn();
+            const e = make('```\na\n```', { onChange });
+            const bridge = createCodeBridge('b-0', host(e));
+            bridge.events.change({ value: 'ah', selection: { start: 2, end: 2 }, composing: true });
+            expect(e.state.composing).toBe(true);
+            expect(onChange).not.toHaveBeenCalled();
+            bridge.events.change({ value: 'ah', selection: { start: 2, end: 2 }, composing: false });
+            expect(e.state.composing).toBe(false);
+            expect(onChange).toHaveBeenCalledTimes(1);
+            expect(e.undo()).toBe(true);
+        });
+    });
+
     it('refuses undo and structural commands while composing', () => {
         const e = make('a');
         const s = mount(e, 'b-0');

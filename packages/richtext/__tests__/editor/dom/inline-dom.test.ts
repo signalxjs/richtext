@@ -96,6 +96,39 @@ describe('renderInline / readInline', () => {
         expect(readInline(h)).toEqual({ text: 'ab', spans: [] });
     });
 
+    describe('link addresses', () => {
+        const link = (url: string): InlineFlat => ({ text: 'x', spans: [{ start: 0, end: 1, type: 'link', attrs: { url } }] });
+        const render = (url: string) => {
+            const h = host();
+            renderInline(h, link(url), { schema: markdownSchema });
+            return { h, a: h.querySelector('a')! };
+        };
+
+        it.each(['http://a.test/x', 'https://a.test/?q=1#h', 'mailto:a@b.test', 'tel:+4612', '/docs/', 'page.html', '../up', '#part', '//a.test/x', '?q=1', ''])('keeps %j as it is', (url) => {
+            const { h, a } = render(url);
+            expect(a.getAttribute('href')).toBe(url);
+            expect(flatEquals(readInline(h, markdownSchema), link(url), markdownSchema)).toBe(true);
+        });
+
+        it.each([
+            'javascript:void 0',
+            'JavaScript:void 0',
+            '  javascript:void 0',
+            '\u0001javascript:void 0',
+            'java\tscript:void 0',
+            'java\nscript:void 0',
+            'java\r\nscript:void 0',
+            'data:text/html,x',
+            'vbscript:x',
+        ])('gives %j the href RichTextView gives it, and reads the document back unchanged', (url) => {
+            const { h, a } = render(url);
+            expect(a.getAttribute('href')).toBe('#');
+            expect(a.getAttribute('data-url')).toBe(url);
+            expect(flatEquals(readInline(h, markdownSchema), link(url), markdownSchema)).toBe(true);
+            expect(readInline(h, markdownSchema).spans[0].attrs).toEqual({ url });
+        });
+    });
+
     it('keeps the autolink flag through the DOM', () => {
         const h = host();
         const flat = flatOf('<https://x.com>');

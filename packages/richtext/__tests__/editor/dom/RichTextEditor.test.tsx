@@ -313,6 +313,19 @@ describe('RichTextEditor', () => {
         expect(onQuery).not.toHaveBeenCalled();
     });
 
+    it.each([false, true])('checks link addresses like the view, and saves them unchanged (readOnly: %s)', async (readOnly) => {
+        const source = 'a [b](javascript:void%200) and [c](https://a.test)';
+        const m = await mount({ defaultSource: source, readOnly });
+        const hrefs = () => Array.from(m.container.querySelectorAll('[data-part=content] a')).map((a) => a.getAttribute('href'));
+        expect(hrefs()).toEqual(['#', 'https://a.test']);
+        expect(m.controller.getSource().trim()).toBe(source);
+        // A document set later is rendered into the same block.
+        m.controller.setSource('[d](data:text/html,x)');
+        await tick();
+        expect(hrefs()).toEqual(['#']);
+        expect(m.controller.getSource().trim()).toBe('[d](data:text/html,x)');
+    });
+
     it('readOnly disables editing and hides handles', async () => {
         const m = await mount({ defaultSource: 'x', readOnly: true });
         expect(m.host('b-0').getAttribute('contenteditable')).toBe('false');

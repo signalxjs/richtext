@@ -16,6 +16,8 @@ workspace shares one version line.
   composition.
 - **A code block stayed in composition** after such a commit (#101): undo was
   refused and an external write waited until the next key.
+- **A mark turned on in an empty block was lost with the first character**
+  (#104). Bold in a new paragraph gave plain text, and the button went off.
 
 ## [0.6.1] - 2026-12-24
 

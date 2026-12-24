@@ -386,6 +386,20 @@ describe('diffFlat', () => {
 });
 
 describe('stored marks (#80)', () => {
+    it('apply to the first text of an empty block, and typing there is one undo (#104)', () => {
+        const e = make('');
+        const bridge = createInlineBridge('b-0', host(e));
+        const type = (text: string) => bridge.events.change({ flat: { text, spans: [] }, selection: { start: text.length, end: text.length }, composing: false });
+        e.run('toggleStrong');
+        type('x');
+        expect(md(e)).toBe('**x**\n');
+        expect(e.state.storedMarks).toEqual(['strong']);
+        type('xy');
+        expect(md(e)).toBe('**xy**\n');
+        e.undo();
+        expect(md(e)).toBe('');
+    });
+
     it('a mark toggled at a caret applies to the text typed next through a surface, and shows in the surface', () => {
         const e = make('hello');
         const s = mount(e, 'b-0');

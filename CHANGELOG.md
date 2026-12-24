@@ -6,10 +6,14 @@ workspace shares one version line.
 
 ## [Unreleased]
 
-### Fixed
+## [0.6.1] - 2026-12-24
 
-- A link in `RichTextEditor` gets the same address check as in `RichTextView`.
-  The document keeps the address as it was written.
+### Security
+
+- A link in `RichTextEditor` gets the same address check as in `RichTextView`;
+  this covers `ZeroRichTextEditor` too. Update if you show documents that other
+  people wrote in an editor with `readOnly`. The document keeps the address as
+  it was written.
 
 ## [0.6.0] - 2026-12-23
 

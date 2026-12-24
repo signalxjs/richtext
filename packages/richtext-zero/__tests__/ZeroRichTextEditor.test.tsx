@@ -206,3 +206,13 @@ describe('ZeroRichTextEditor', () => {
         expect(heading.querySelector('[data-scope=kbd]')!.textContent).toBe('#');
     });
 });
+
+describe('link addresses', () => {
+    it.each([false, true])('are checked in the document, and saved unchanged (readOnly: %s)', async (readOnly) => {
+        const source = '[b](javascript:void%200) [c](https://a.test)';
+        const m = await mount({ defaultSource: source, readOnly });
+        const links = Array.from(m.root.querySelectorAll('[data-part=content] a'));
+        expect(links.map((a) => a.getAttribute('href'))).toEqual(['#', 'https://a.test']);
+        expect(m.controller.getSource().trim()).toBe(source);
+    });
+});

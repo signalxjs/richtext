@@ -12,6 +12,7 @@
  * `i`, `s`, `strike`). Nesting order on ties follows `spec.inline.priority`.
  */
 
+import { sanitizeUrl } from '../../render/sanitize.js';
 import type { Schema } from '../../schema/index.js';
 import { ATOM_CHAR, mergeAdjacent, normalizeSpans } from '../inline-flat.js';
 import type { InlineFlat, InlineSpan } from '../inline-flat.js';
@@ -153,9 +154,10 @@ function sameMarks(a: readonly InlineSpan[], b: readonly InlineSpan[]): boolean 
 function markElement(s: InlineSpan, d: Document, schema: Schema | undefined): HTMLElement {
     const tag = markTag(schema, s.type);
     if (tag === 'a') {
-        // A link's attrs are real anchor attributes (the browser follows `href`; `data-url` keeps the raw value).
+        // A link's attrs are real anchor attributes. The browser follows `href`, so it gets the same check as in
+        // `RichTextView`; `data-url` keeps the document's own value, which is what `readInline` reads back.
         const el = d.createElement('a');
-        el.setAttribute('href', s.attrs?.url ?? '');
+        el.setAttribute('href', sanitizeUrl(s.attrs?.url ?? '', 'link'));
         el.setAttribute('data-url', s.attrs?.url ?? '');
         if (s.attrs?.title) el.setAttribute('title', s.attrs.title);
         if (s.attrs?.autolink === 'true') el.setAttribute('data-autolink', '');
